@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Картуз</title>
+<meta name="claude:search" content="Командна гра в слова «Картуз» (як «Шапка», «Капелюх» чи Alias) українською, з таймером, раундами та підрахунком очок. Гравці пояснюють, показують жестами або одним словом слова з української кухні, культури, історії, політики від 1991 року, війни, сьогоднішнього побуту, міст і мемів 2025–2026 років. Синьо-жовтий вигляд з картузом, з якого вилітають записки зі словами.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1233);--ink:light-dark(#0e1a3d,#eef1fb);--blue:#1638b0;--soft:light-dark(#eef2fc,#141e48);--sun:#ffc928;--red:#d42a3c;--mute:light-dark(#56607e,#a8b0cc);--line:light-dark(#dbe1f1,#28336a);--okc:light-dark(#0f8a4a,#4fd18b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Unbounded,Manrope,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 16px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input,textarea{font:16px/1.4 Manrope,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:var(--blue);color:#fff}
+.hero .in{max-width:1000px;margin:auto;padding:22px 18px 26px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:center}
+.hero h1{font-size:clamp(40px,10vw,64px);font-weight:800;color:var(--sun)}
+.hero p{margin:10px 0 0;font-size:17px;max-width:30ch;color:#dfe6ff}
+.hat{width:100%;max-width:300px;justify-self:center;display:block}
+.hero.small .in{grid-template-columns:minmax(0,1fr) auto;padding:10px 18px;max-width:640px}
+.hero.small h1{font-size:24px}.hero.small .hat{width:58px;justify-self:end}.hero.small p{display:none}
+@media(max-width:560px){.hero .in{grid-template-columns:minmax(0,1fr) 42%}}
+</style>
+<header class="hero" id="hero">
+  <div class="in">
+    <div><h1>Картуз</h1><p>Гра в слова для компанії. Свої реалії, своя кухня, свої меми.</p></div>
+    <svg class="hat" viewBox="0 0 260 170" aria-hidden="true">
+      <defs><pattern id="st" width="12" height="16" patternUnits="userSpaceOnUse"><path d="M3 5l6 6M9 5l-6 6" stroke="#0e1a3d" stroke-width="2.2" stroke-linecap="round"/></pattern></defs>
+      <g transform="rotate(-16 70 40)"><rect x="52" y="8" width="36" height="48" rx="3" fill="#fff"/><path d="M59 20h22M59 28h16M59 36h22" stroke="#1638b0" stroke-width="3" stroke-linecap="round"/></g>
+      <g transform="rotate(14 196 34)"><rect x="178" y="4" width="36" height="48" rx="3" fill="#fff"/><path d="M185 16h22M185 24h14M185 32h22" stroke="#1638b0" stroke-width="3" stroke-linecap="round"/></g>
+      <g transform="rotate(-3 128 26)"><rect x="110" y="0" width="36" height="44" rx="3" fill="#fff"/><path d="M117 12h22M117 20h16" stroke="#d42a3c" stroke-width="3" stroke-linecap="round"/></g>
+      <path d="M66 82L76 128H184L194 82Z" fill="#1c2033"/>
+      <ellipse cx="130" cy="78" rx="80" ry="24" fill="#2a3050"/>
+      <ellipse cx="130" cy="74" rx="66" ry="15" fill="#343b60"/>
+      <rect x="75" y="108" width="110" height="18" fill="#d42a3c"/>
+      <rect x="75" y="108" width="110" height="18" fill="url(#st)"/>
+      <path d="M74 126C96 152 184 156 222 136C200 128 120 124 74 126Z" fill="#0f1220"/>
+      <circle cx="80" cy="122" r="5" fill="#ffc928"/><circle cx="180" cy="122" r="5" fill="#ffc928"/>
+    </svg>
+  </div>
+</header>
+
+<style>
+main{max-width:1000px;margin:auto;padding:20px 18px 48px}
+.box{background:var(--soft);border-radius:20px;padding:18px;margin-bottom:16px}
+.box h2{font-size:20px;margin-bottom:12px}
+.lbl{font-weight:800;margin:0 0 8px;font-size:15px}
+.hint{color:var(--mute);font-size:14px;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--bg);color:var(--ink);border:2px solid var(--line);font-weight:600}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.teams{display:grid;gap:8px}
+.trow{display:flex;gap:8px}.trow button{flex:none;background:var(--bg);color:var(--mute);border:2px solid var(--line);width:48px;padding:0}
+.add{background:none;color:var(--blue);font-weight:800;padding-inline:0}
+:root[data-theme=dark] .add{color:var(--sun)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .add{color:var(--sun)}}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.hrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.hrow button{min-height:36px;padding:6px 0}.hrow .btns{gap:16px}
+.cat{display:flex;gap:10px;align-items:center;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 12px;min-height:52px;cursor:pointer}
+.cat input{width:22px;height:22px;flex:none;accent-color:var(--blue)}
+.cat b{display:block;line-height:1.2}.cat small{color:var(--mute)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-bottom:16px}.grid2 .box{margin:0}
+.startbar{position:sticky;bottom:0;padding:14px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%);z-index:2}
+.big{width:100%;background:var(--sun);color:#0e1a3d;font:800 20px/1 Unbounded,sans-serif;min-height:64px;border-radius:18px}
+.err{color:var(--red);font-weight:800}
+.toggle{display:flex;gap:10px;align-items:center;font-weight:600}
+.sw{width:52px;height:30px;border-radius:30px;background:var(--line);position:relative;flex:none;padding:0;min-height:30px}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--blue)}.sw.on::after{left:25px}
+details{margin-top:4px}summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+details ol{margin:0;padding-left:20px}details li{margin-bottom:6px}
+</style>
+<main id="app"></main>
+
+<style>
+main.stage{max-width:none;padding-top:8px}
+body.game{background:var(--blue)}
+.stage{background:var(--blue);color:#fff;min-height:calc(100svh - 78px);padding:20px 18px 32px}
+.stage .in{max-width:640px;margin:auto;display:flex;flex-direction:column;gap:16px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:#dfe6ff;font-weight:600}
+.tm{font:800 64px/1 Unbounded,sans-serif;color:var(--sun);font-variant-numeric:tabular-nums}
+.tm.warn{color:#ff8a8a}
+.card{background:#fff;color:#0e1a3d;border-radius:24px;min-height:42svh;display:grid;place-items:center;padding:24px;text-align:center;box-shadow:0 12px 0 #0f2a86}
+.word{width:100%;font:800 40px/1.12 Unbounded,sans-serif;overflow-wrap:normal;word-break:normal;hyphens:manual;text-wrap:balance}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px}
+.acts button{min-height:76px;font:800 20px/1 Unbounded,sans-serif;border-radius:20px}
+.skipb{background:#0f2a86;color:#fff}.okb{background:var(--sun);color:#0e1a3d}
+.ghost{background:rgba(255,255,255,.14);color:#fff;font-weight:800}
+.ghost:disabled{opacity:.35;cursor:default}.btns{display:flex;gap:8px}
+.keys{color:#b9c5f5;font-size:13px;text-align:center;margin:0}@media(hover:none){.keys{display:none}}
+.pausebox{position:fixed;inset:0;background:rgba(10,18,51,.92);display:grid;place-items:center;z-index:5;padding:20px}
+.pausebox div{display:grid;gap:12px;width:min(100%,360px);text-align:center;color:#fff}
+.who{font-size:clamp(30px,8vw,48px);color:var(--sun)}
+.rule{background:rgba(255,255,255,.1);border-radius:18px;padding:16px}
+.rule h3{font-size:18px;margin-bottom:6px;color:#fff}.rule p{margin:0;color:#dfe6ff}
+.score{display:grid;gap:6px}
+.srow{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.08);border-radius:12px;padding:10px 14px;font-weight:600}
+.srow.cur{background:var(--sun);color:#0e1a3d}
+.srow b{font-family:Unbounded,sans-serif}
+.list{display:grid;gap:8px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:rgba(255,255,255,.1);color:#fff;font-weight:600;font-size:17px}
+.item span:last-child{flex:none;font-weight:800;padding:4px 10px;border-radius:10px;background:#0f2a86}
+.item.yes span:last-child{background:var(--sun);color:#0e1a3d}
+.link{background:none;color:#dfe6ff;text-decoration:underline;font-weight:600}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+
+<script>
+{
+const CATS={
+kitchen:{n:"Кухня",w:"борщ|вареники з вишнями|сало|деруни|банош|бринза|голубці|кутя|узвар|пампушки|налисники|сирники|холодець|кровʼянка|паляниця|книші|гречаники|крученики|бограч|грибна юшка|вушка|кава по-львівськи|медовуха|хріновуха|вишнева наливка|компот|закрутки|квашена капуста|мачанка|верещака|пляцок|маковий пиріг|пиріжки з капустою|полтавські галушки|лемішка|куліш|печеня|смажені карасі|херсонський кавун|мелітопольська черешня|київський торт|котлета по-київськи|пломбір|ряжанка|сметана|гречаний мед|часник|хрін|шкварки|смалець|сало в шоколаді|шаурма|домашня ковбаса|варення|ліниві вареники|картопля в мундирах|білі гриби|квас|оселедець|солоні огірки|шашлик|бабусині пиріжки|сирна паска|вергуни|пончики|кисле молоко"},
+culture:{n:"Культура й традиції",w:"вишиванка|писанка|крашанка|рушник|бандура|кобза|трембіта|сопілка|гопак|коломийка|колядка|щедрівка|вертеп|Маланка|Івана Купала|Великдень|Святвечір|дідух|Андріївські вечорниці|вінок|лялька-мотанка|петриківський розпис|глечик|гуцули|козак|гетьман|булава|оселедець на голові|шаровари|Запорізька Січ|люлька|бриль|кожух|коровай|сватання|гарбуз сватам|Щедрик|Червона рута|Мавка|Кобзар|Тіні забутих предків|Лісова пісня|Енеїда|Кайдашева сімʼя|Захар Беркут|Тарас Шевченко|Леся Українка|Іван Франко|Григорій Сковорода|Іван Котляревський|Марія Приймаченко|Катерина Білокур|Квітка Цісик|Володимир Івасюк|Микола Леонтович|Олександр Довженко|Котигорошко|Кирило Кожумʼяка|Лис Микита|Рукавичка|Коза-дереза|Івасик-Телесик|Пан Коцький|Кривенька качечка|Олена Пчілка|Ліна Костенко|Іван Багряний"},
+places:{n:"Міста й місця",w:"Київ|Львів|Одеса|Харків|Дніпро|Чернівці|Івано-Франківськ|Ужгород|Тернопіль|Полтава|Чернігів|Вінниця|Луцьк|Рівне|Житомир|Запоріжжя|Херсон|Миколаїв|Суми|Черкаси|Хмельницький|Мукачево|Маріуполь|Карпати|Говерла|Синевир|Буковель|Драгобрат|Камʼянець-Подільський|Хотинська фортеця|Олеський замок|Софія Київська|Києво-Печерська лавра|Андріївський узвіз|Хрещатик|Майдан Незалежності|Батьківщина-Мати|Потьомкінські сходи|Одеський оперний театр|Тунель кохання|Асканія-Нова|Шацькі озера|Дністровський каньйон|Софіївка|Пирогів|Хортиця|Припʼять|ДніпроГЕС|Чорне море|Азовське море|Крим|Ай-Петрі|Ластівчине гніздо|Закарпаття|Буковина|Полісся|Поділля|Галичина|Слобожанщина|Бессарабський ринок|Привоз|Дерибасівська|площа Ринок|Високий замок|Затока|Коблево|Кирилівка"},
+history:{n:"Історія",w:"Київська Русь|Ярослав Мудрий|княгиня Ольга|Володимир Великий|Хрещення Русі|Данило Галицький|Анна Ярославна|Трипільська культура|скіфи|скіфська пектораль|Богдан Хмельницький|Іван Мазепа|Пилип Орлик|Конституція Орлика|Іван Сірко|лист запорожців турецькому султану|Байда Вишневецький|Роксолана|Петро Сагайдачний|Іван Богун|Устим Кармелюк|Олекса Довбуш|УНР|Михайло Грушевський|Центральна Рада|бій під Крутами|Симон Петлюра|Акт Злуки|Січові стрільці|Нестор Махно|гривня|тризуб|Василь Стус|шістдесятники|Чорнобиль|Акт проголошення незалежності|референдум 1991 року|Помаранчева революція|Революція гідності|Пересопницьке Євангеліє|Острозька академія|Києво-Могилянська академія|Петро Могила|Нестор Літописець|Повість минулих літ|Слово о полку Ігоревім|Золоті ворота|Десятинна церква|Гетьманщина|Конотопська битва|Хотинська битва|Берестечко|Полтавська битва|Ой у лузі червона калина"},
+modern:{n:"Сучасність",w:"Дія|монобанка|кіт Монобанку|донат|збір на банку|Укрзалізниця|Інтерсіті|Нова Пошта|поштомат|Укрпошта|Сільпо|АТБ|Розетка|OLX|павербанк|генератор|графік відключень|Світло дали!|блекаут|Starlink|повітряна тривога|укриття|Байрактар|Джавелін|Хаймарс|Мавік|дрон|Слава Україні|Все буде Україна|Стефанія|Kalush Orchestra|Євробачення|Джамала «1944»|Go_A «Шум»|Верка Сердючка|Океан Ельзи|Скрябін|Бумбокс|ДахаБраха|Антитіла|Jerry Heil|alyona alyona|Червона калина (пісня)|TikTok|Telegram-канал|ютубер|подкаст|стрімер|стікерпак|айтішник|ФОП третьої групи|податкова|Дія.Сіті|єОселя|єПідтримка|кешбек|ковдра з генератором|термос|чат будинку"},
+life:{n:"Побут",w:"маршрутка|На зупинці зупиніть!|плацкарт|верхня бокова|підстаканник|ОСББ|сусід з перфоратором|бабця на лавці|кум|кума|свекруха|теща|тесть|хрещена|весілля|бабусин светр|дача|город|погріб|теплиця|колорадський жук|садіння картоплі|закатування банок|пакет з пакетами|сервант|кришталь у серванті|килим на стіні|капці|халат|пательня|мультиварка|сушарка для білизни|балкон з мотлохом|ремонт|шпалери|ламінат|кахель|подовжувач|лічильник|квитанція за комуналку|черга в ЦНАП|довідка|печатка|ксерокопія|базар|кіоск|секонд-хенд|барахолка|тролейбус|трамвай|метро|таксі|електросамокат|електричка|автобус Київ–Варшава|митниця|кордон|дьюті-фрі|намет|мангал|шашлики на травневі|випускний|перший дзвоник|шкільна лінійка|щоденник|двійка|ЗНО|НМТ|гуртожиток|стипендія|сесія|залікова книжка|шпаргалка|тамада|перший танець|викуп нареченої"},
+classic:{n:"Знакові меми (18+)",w:"Пішов ти нахуй зі своїм телеканалом|Руський воєнний корабель, іди нахуй|Путін — хуйло|Хто не скаче — той москаль|бандерівське смузі|банка огірків проти дрона|тіктокерські війська|карта Лукашенка|кіт Степан|пісня «Байрактар»|Кличко: подивитися в завтра|Кличко і лампочка|Азаров: кровосися|Проффесор|яйце в Івано-Франківську|вила Ляшка|коса Тимошенко|Голобородько|Армія. Мова. Віра|Козацькому роду нема переводу|Ми вас не бачимо, а ви нас?|ящик Пандори з генератором|Ахалай-махалай|«Шо ти, малой?»|баба з пакетом у маршрутці|дід, який «все знає»|Все буде добре|Сало — наше все|Слава Україні! — Героям слава!|Доброго вечора, ми з України!|Привид Києва|бавовна|Пес Патрон|тракторні війська|цигани вкрали танк|Чорнобаївка (вже вкотре)|укрнет у 2007-му|Одноклассники? Ніколи!"},
+party:{n:"Вечірка (18+)",w:"похмілля|розсіл зранку|горілка з перцем|«між першою і другою»|третій тост|тост за кохання|пʼяний кум|бійка на весіллі|танці на столі|караоке о третій ночі|шот|текіла-бум|кальян|вписка|афтепаті|фейсконтроль|стриптиз-клуб|дзвінок колишній о третій ночі|«я більше не пʼю»|куртка, забута в таксі|сторіз, які краще видалити|опохмелитися|пиво з таранею|сало під горілку|наливайка|бармен-філософ|корпоратив|фото з корпоративу|холостяцька вечірка|дівич-вечір|пляшка «на потім»|прокинутись у чужій квартирі|блювати з балкона|«ще по одній і додому»|пʼяні повідомлення|сусіди викликали поліцію|самогон|чача від дядька|біла гарячка|пивний живіт"},
+love:{n:"Стосунки (18+)",w:"Tinder|свайп вправо|перше побачення|гостинг|френдзона|стосунки без статусу|колишня|колишній|ревнощі|сексинг|нюдси|презерватив|секс-шоп|наручники|рольові ігри|костюм медсестри|стриптиз|еротичний масаж|ліжко скрипить|сусіди за стіною|«Ти не спиш?»|дикпік|відкриті стосунки|вечір зі свічками|«Нетфлікс і чіл»|засос|французький поцілунок|медовий місяць|перша шлюбна ніч|кохання на відстані|службовий роман|прогулянка сорому зранку|ранкова кава в ліжко|подружня ліжкова сварка|секс по телефону|шльопанці під ліжком|камасутра|білизна з мереживом|«а ми хто одне одному?»|теща в гостях на тиждень"},
+swear:{n:"Лайка по-нашому (18+)",w:"курва|холєра ясна|трясця твоїй матері|дідько лисий|хай тобі грець|щоб тобі пусто було|сто чортів|в сраку|дупа|бісова душа|покидьок|пройдисвіт|йолоп|бовдур|телепень|лайно|гівнюк|падлюка|паскуда|шмаркач|харцизяка|бевзь|«а щоб тебе підняло та гепнуло»|дуля з маком|хрін тобі|«та йди ти в дупу»|пиздець|хуйня|охуєнно|заєбав|«не їби мені мізки»|хитрожопий|жополиз|сраний генератор|ну ти й кадр|розумник знайшовся|сімнадцять чортів|«щоб ти скис»|«щоб тебе качки затоптали»"},
+politics:{n:"Політика з 1991",w:"Леонід Кравчук|Леонід Кучма|Віктор Ющенко|Віктор Янукович|Петро Порошенко|Володимир Зеленський|Юлія Тимошенко|Верховна Рада|Конституція 1996 року|Будапештський меморандум|касетний скандал|Україна без Кучми|третій тур виборів|Харківські угоди|Євромайдан|Межигірʼя|золотий батон|Угода про асоціацію з ЄС|анексія Криму|АТО|Мінські угоди|кіборги|безвіз|Томос|децентралізація|громада (ОТГ)|патрульна поліція|Прозорро|е-декларації|НАБУ|САП|ВАКС|Слуга народу|Квартал 95|дебати на стадіоні|монобільшість|Велике будівництво|закон про мову|воєнний стан|єдиний телемарафон|статус кандидата в ЄС|переговори про вступ до ЄС|Рамштайн|ленд-ліз|Коаліція охочих|саміт на Алясці|сварка в Овальному кабінеті|угода про рідкісноземи|PURL|мирні переговори|картонковий протест|Міндічгейт|двушка на Москву|санкції РНБО|Кабмін|Офіс президента|ЦВК|кнопкодавство|депутатська недоторканність|військовий збір"},
+war:{n:"Війна",w:"повномасштабне вторгнення|ЗСУ|ТрО|Сили безпілотних систем|Птахи Мадяра|ГУР|СБУ|операція «Павутина»|Кримський міст|крейсер «Москва»|острів Зміїний|Чорнобаївка|оборона Києва|Гостомель|Ірпінський міст|Азовсталь|Бахмут|Авдіївка|Покровськ|Вовчанськ|Харківський контрнаступ|звільнення Херсона|Курська операція|Суджа|кілл-зона|FPV-дрон|дрон на оптоволокні|дрон-перехоплювач|шахед|реактивний шахед|КАБ|Іскандер|Кинджал|Орєшнік|мала ППО|мобільна вогнева група|Patriot|IRIS-T|F-16|Mirage|Gripen|Нептун|Довгий Нептун|Фламінго|морський дрон|Sea Baby|Magura|наземний робот|Brave1|е-бали за знищення|Армія дронів|Резерв+|Армія+|контракт 18–24|СЗЧ|відстрочка|бронювання|ТЦК|бусифікація|демобілізація|ротація|ветеран|бліндаж|бронежилет|турнікет|позивний|РЕБ|удари по НПЗ|Третя штурмова|Азов|Хартія|Kraken|скид|дрон-камікадзе|дрон-ждун|Баба-Яга (дрон)|Вампір (дрон)|оператор дрона|аеророзвідка|Мавік у небі|тепловізор|антитепловізійний плащ|антидронова сітка|детектор дронів «Чуйка»|сіра зона|лінія дронів|накат|штурм|піхота|БК|трьохсотий|двохсотий|окопна свічка|Starlink у бліндажі|наземний робот-евакуатор|евакуація пораненого|«Лелека»|HIMARS|ATACMS|Storm Shadow|Leopard|Abrams|Bradley|Javelin"},
+lifenow:{n:"Життя зараз",w:"пункт незламності|генератор біля підʼїзду|зарядна станція|EcoFlow|сонячні панелі на балконі|мапа тривог|тривожний рюкзак|правило двох стін|ніч у коридорі|монітори в Telegram|уламки|ночівля в метро|Повітряні сили попереджають|нацкешбек|тисяча Зеленського|єЧеки|єВідновлення|єЧерга|ВПО|переселенці|релокація бізнесу|тимчасовий захист у ЄС|виїзд для 18–22|кадровий голод|зарплата в конверті|ПДВ для ФОПів|податок на OLX|шаг (нова копійка)|Bolt|Uklon|Glovo|оренда в Києві|хот-дог на заправці|ОККО|WOG|донат-челендж|благодійний забіг|Фонд Притули|Повернись живим|Superhumans|реабілітація|Перемишль|черга на кордоні|дистанційне навчання|онлайн-уроки в укритті|ветеранський бізнес|безкоштовний обід у школі|Укрзалізниця вчасно|ночний Інтерсіті|рюкзак з павербанками|ліхтарик на лобі|термос з чаєм|свічки на всякий випадок|вода в пляшках про запас|переплисти Тису|ухилянт|повістка|ТЦК біля метро|бус ТЦК|оновити дані в Резерв+|«а в тебе є відстрочка?»|білий квиток|робота вдома, щоб не виходити|чат «де зараз ТЦК»|жінки, які ходять в магазин за чоловіків|воєнний облік|ВЛК"},
+memes:{n:"Меми 2025–2026",w:"Don’t push the horses|Я у Польщі|Скоро вже буде Паска|жалкі пачки|Зупинив вісім війн|Два тижні|У вас немає карт|костюм в Овальному кабінеті|червона доріжка на Алясці|«Ти чьо не тонеш?»|шість-сім|моггінг|слоп|ШІ-слоп|слопаганда|Холостяк|Нацвідбір|Бомбардіро Крокодило|Тралалело Тралала|Тунг тунг тунг сахур|Labubu|дубайський шоколад|матча|вайб|кринж|редфлаг|газлайтинг|сігма|NPC|пікмі|вайб-кодинг|промпт|спитай у ChatGPT|дайте світла|світло дали — свято|Шахед прилетів, світло пішло|мем з котом у ковдрі|доброго ранку, ми з генератора|Укрзалізниця вчасно, а ти?|тривога на парі|«Мамо, я в укритті»"},
+sport:{n:"Спорт",w:"Андрій Шевченко|Сергій Бубка|Олександр Усик|Василь Ломаченко|Валерій Лобановський|Олег Блохін|Динамо Київ|Шахтар Донецьк|Карпати Львів|Ярослава Магучіх|Еліна Світоліна|Яна Клочкова|Ольга Харлан|Михайло Мудрик|Олександр Зінченко|Андрій Ярмоленко|Сергій Ребров|Олімпіада|Євро-2012|НСК Олімпійський|пенальті|гол|воротар|суддя|фанати|фан-зона|чемпіонат світу|золота медаль|марафон|біатлон|бокс|фехтування|стрибки у висоту|шахи|рибалка"}
+};
+const ROUNDS=[["Пояснення","Пояснюй словами. Не можна називати слово, однокореневі й переклад іншими мовами."],["Крокодил","Тільки показуй жестами й мімікою. Жодних слів і звуків."],["Одне слово","Можна сказати лише одне слово-підказку. Слова ті самі, що були в першому раунді."]];
+const NAMES=["Вареники","Деруни","Галушки","Пампушки","Книші","Сирники"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const words=c=>CATS[c].w.split("|");
+let S,tick=null,ac=null,wl=null,lastSec=0,lockUntil=0;
+// Telegram Mini App: працює лише всередині Телеграму, у браузері нічого не змінює
+const inTG=/tgWebApp/.test(location.hash)||!!window.TelegramWebviewProxy;
+let TG=null;
+function tgInit(){
+  TG=window.Telegram&&window.Telegram.WebApp;if(!TG)return;
+  try{TG.ready();TG.expand();TG.disableVerticalSwipes&&TG.disableVerticalSwipes();TG.setHeaderColor&&TG.setHeaderColor("#1638b0");TG.setBackgroundColor&&TG.setBackgroundColor("#1638b0");TG.setBottomBarColor&&TG.setBottomBarColor("#1638b0")}catch(e){}
+  try{if(TG.colorScheme)document.documentElement.dataset.theme=TG.colorScheme==="dark"?"dark":"light"}catch(e){}
+  try{TG.onEvent&&TG.onEvent("activated",()=>{});TG.onEvent&&TG.onEvent("deactivated",()=>{if(S&&S.screen==="play"&&!S.paused)act("pause")})}catch(e){}
+}
+function hap(k){try{if(!TG||!TG.HapticFeedback)return;if(k==="ok")TG.HapticFeedback.impactOccurred("medium");else if(k==="skip")TG.HapticFeedback.notificationOccurred("warning");else if(k==="end")TG.HapticFeedback.notificationOccurred("error");else TG.HapticFeedback.selectionChanged()}catch(e){}}
+function tgGuard(on){try{if(!TG)return;on?TG.enableClosingConfirmation():TG.disableClosingConfirmation()}catch(e){}}
+if(window.Telegram&&window.Telegram.WebApp)tgInit();
+else if(inTG){const sc=document.createElement("script");sc.src="https://telegram.org/js/telegram-web-app.js";sc.onload=tgInit;document.head.appendChild(sc)}
+
+
+function fresh(){return{screen:"setup",teams:[{name:NAMES[0],score:0},{name:NAMES[1],score:0}],set:{time:60,count:40,penalty:true,rounds:3,cats:Object.keys(CATS),custom:""},all:[],hat:[],round:0,turn:0,log:[],left:0,cur:null,paused:false,err:"",ask:false,carry:0,carryTeam:-1,pending:0}}
+function save(){try{localStorage.setItem("shapka-ua",JSON.stringify({teams:S.teams.map(t=>t.name),set:S.set,known:Object.keys(CATS)}))}catch(e){}}
+function load(){try{const p=JSON.parse(localStorage.getItem("shapka-ua"));if(p&&p.set){Object.assign(S.set,p.set);const kn=p.known||["kitchen","culture","places","history","modern","life","sport"];S.set.cats=[...S.set.cats.filter(c=>CATS[c]),...Object.keys(CATS).filter(k=>!kn.includes(k))];if(p.teams&&p.teams.length>1)S.teams=p.teams.map(n=>({name:n,score:0}))}}catch(e){}}
+
+function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){}}
+function beep(f,d,w=0){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+w;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
+function wake(on){try{if(on&&navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>wl=l).catch(()=>{});else if(wl){wl.release();wl=null}}catch(e){}}
+
+function scoreRows(hl){return `<div class="score">${S.teams.map((t,i)=>`<div class="srow${i===hl?" cur":""}"><span>${esc(t.name)}${t.bonus?` <small>+${Math.round(t.bonus/1000)} с</small>`:""}</span><b>${t.score}</b></div>`).join("")}</div>`}
+function mode(){return S.set.rounds===1?0:S.round}
+
+function vSetup(){
+  const pool=new Set(S.set.cats.flatMap(words)).size;
+  const chips=(a,vals,cur,fmt)=>vals.map(v=>`<button class="chip${v===cur?" on":""}" data-a="${a}" data-v="${v}">${fmt(v)}</button>`).join("");
+  return `
+  <div class="box"><h2>Команди</h2><div class="teams">${S.teams.map((t,i)=>`<div class="trow"><input id="t-${i}" value="${esc(t.name)}" aria-label="Назва команди ${i+1}" maxlength="24">${S.teams.length>2?`<button data-a="delTeam" data-v="${i}" aria-label="Прибрати команду">✕</button>`:""}</div>`).join("")}</div>
+  ${S.teams.length<6?`<button class="add" data-a="addTeam">+ Додати команду</button>`:""}<p class="hint">Пари або команди по 2–4 людини. Пояснюють по черзі всередині команди.</p></div>
+  <div class="grid2">
+    <div class="box"><p class="lbl">Час на хід</p><div class="chips">${chips("time",[30,45,60,90],S.set.time,v=>v+" с")}</div>
+      <p class="lbl" style="margin-top:16px">Слів у картузі</p><div class="chips">${chips("count",[30,40,60,80],S.set.count,v=>v)}</div></div>
+    <div class="box"><p class="lbl">Раунди</p><div class="chips">${chips("rounds",[1,3],S.set.rounds,v=>v===1?"1: лише пояснення":"3: слова, крокодил, одне слово")}</div>
+      <div class="toggle" style="margin-top:16px"><button class="sw${S.set.penalty?" on":""}" data-a="pen" role="switch" aria-checked="${S.set.penalty}" aria-label="Мінус бал за пропуск"></button>Мінус бал за пропуск</div></div>
+  </div>
+  <div class="box"><div class="hrow"><h2>Категорії</h2><span class="btns"><button class="add" data-a="no18">Без 18+</button><button class="add" data-a="allcats">${S.set.cats.length===Object.keys(CATS).length?"Зняти всі":"Обрати всі"}</button></span></div><div class="cats">${Object.entries(CATS).sort((a,b)=>a[1].n.includes("18+")-b[1].n.includes("18+")).map(([k,c])=>`<label class="cat"><input type="checkbox" id="c-${k}" data-cat="${k}"${S.set.cats.includes(k)?" checked":""}><span><b>${c.n}</b><small>${words(k).length} слів</small></span></label>`).join("")}</div>
+  <p class="hint">Обрано: ${pool} слів. У гру випадково потрапить ${Math.min(S.set.count,pool+customList().length)}.</p></div>
+  <div class="box"><h2>Свої слова</h2><textarea id="custom" rows="4" placeholder="Як у класичній грі: кожен вписує кілька слів. Через кому або з нового рядка.">${esc(S.set.custom)}</textarea>
+  <p class="hint">Свої слова завжди йдуть у картуз, решту гра добере зі словника.</p></div>
+  ${S.err?`<p class="err">${esc(S.err)}</p>`:""}
+  <div class="startbar"><button class="big" data-a="startGame">Почати гру · ${Math.min(S.set.count,pool+customList().length)||Math.min(S.set.count,customList().length)} слів</button></div>
+  <div class="box"><details><summary>Правила коротко</summary><ol>
+  <li>Команда отримує хід: один пояснює, решта вгадують, поки йде таймер.</li>
+  <li>«Вгадали» дає +1. «Пропуск» повертає слово в картуз (і знімає бал, якщо ввімкнено).</li>
+  <li>Коли час вийшов, останнє слово можна дотягнути: якщо встигли, тисни «Так».</li>
+  <li>Після ходу можна виправити помилки в списку, тоді хід переходить далі.</li>
+  <li>Раунд закінчується, коли картуз порожній. У трьох раундах ті самі слова: пояснення, крокодил, одне слово.</li>
+  <li>Якщо картуз спорожнів, а час ще є, команда вибирає: грати наступний раунд одразу з цим часом або забрати його собі на наступний хід.</li></ol></details></div>`;
+}
+function customList(){return[...new Set(S.set.custom.split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean))]}
+
+function vReady(){
+  const m=ROUNDS[mode()];
+  return `<div class="meta"><span>Раунд ${S.round+1} з ${S.set.rounds}</span><span>У картузі: ${S.hat.length}</span></div>
+  <div><p style="margin:0;color:#dfe6ff">Хід команди</p><h2 class="who">${esc(S.teams[S.turn].name)}</h2></div>
+  <div class="rule"><h3>${m[0]}</h3><p>${m[1]}</p></div>
+  <p style="margin:0;color:#dfe6ff">Передай телефон тому, хто пояснює. Решта команди вгадує.</p>
+  ${S.pending?`<p style="margin:0;color:var(--sun);font-weight:800">Продовжуєте з часом, що лишився з минулого раунду.</p>`:""}<button class="big" data-a="go">${S.pending?`Продовжити · ${Math.round(S.pending/1000)} с`:(S.teams[S.turn].bonus?`Поїхали · ${S.set.time} + ${Math.round(S.teams[S.turn].bonus/1000)} с`:`Поїхали · ${S.set.time} с`)}</button><p class="keys">Enter — старт</p>
+  ${scoreRows(S.turn)}
+  ${S.ask?`<div class="row2"><button class="ghost" data-a="quit">Так, завершити</button><button class="ghost" data-a="noquit">Грати далі</button></div>`:`<button class="link" data-a="askquit">Завершити гру</button>`}`;
+}
+function vPlay(){
+  const ok=S.log.filter(l=>l.ok).length;
+  return `<div class="meta"><span>${esc(S.teams[S.turn].name)} · ${ROUNDS[mode()][0]}</span><span class="btns"><button class="ghost" data-a="undo" aria-label="Повернути попереднє слово"${S.log.length?"":" disabled"}>↶ Назад</button><button class="ghost" data-a="pause">Пауза</button></span></div>
+  <div class="meta"><b id="tm" class="tm${S.left<=10000?" warn":""}">${Math.ceil(S.left/1000)}</b><span>Вгадано: ${ok}<br>Ще в картузі: ${S.hat.length}</span></div>
+  <div class="card"><div class="word" aria-live="polite">${S.paused?"…":esc(S.cur)}</div></div>
+  <div class="acts"><button class="skipb" data-a="skip">Пропуск</button><button class="okb" data-a="ok">Вгадали</button></div>
+  <p class="keys">→ або Enter — вгадали · ← — пропуск · пробіл — пауза</p>
+  ${S.paused?`<div class="pausebox"><div><h2 class="who">Пауза</h2><button class="big" data-a="resume">Продовжити</button><button class="ghost" data-a="endTurn">Завершити хід</button></div></div>`:""}`;
+}
+function vLast(){
+  return `<div class="meta"><span>${esc(S.teams[S.turn].name)}</span><b class="tm">0</b></div>
+  <h2 class="who">Час вийшов!</h2><p style="margin:0;color:#dfe6ff">Останнє слово. Встигли вгадати?</p>
+  <div class="card"><div class="word">${esc(S.cur)}</div></div>
+  <div class="acts"><button class="skipb" data-a="last" data-v="0">Ні</button><button class="okb" data-a="last" data-v="1">Так</button></div>`;
+}
+function vReview(){
+  const t=S.teams[S.turn];let d=0;
+  S.log.forEach(l=>{if(l.ok)d++;else if(S.set.penalty&&!l.last)d--});
+  return `<h2 class="who">${esc(t.name)}: ${d>0?"+":""}${d}</h2>
+  <p style="margin:0;color:#dfe6ff">Перевір список. Натисни на слово, щоб виправити.</p>
+  <div class="list">${S.log.length?S.log.map((l,i)=>`<button class="item${l.ok?" yes":""}" data-a="flip" data-v="${i}"><span>${esc(l.w)}</span><span>${l.ok?"✓ вгадали":l.last?"не встигли":"✕ пропуск"}</span></button>`).join(""):`<p>Жодного слова за цей хід.</p>`}</div>
+  <button class="big" data-a="confirm">Підтвердити</button>`;
+}
+function vRoundEnd(){
+  const more=S.round+1<S.set.rounds;
+  return `<h2 class="who">Раунд ${S.round+1} завершено</h2>
+  <p style="margin:0;color:#dfe6ff">Картуз порожній.${more?` Далі: ${ROUNDS[S.round+1][0].toLowerCase()}, ті самі слова.`:""}</p>
+  ${scoreRows(-1)}
+  ${S.carryTeam>=0?`<div class="rule"><h3>${esc(S.teams[S.carryTeam].name)}: лишилось ${Math.round(S.carry/1000)} с</h3><p>Можна одразу почати «${ROUNDS[S.round+1][0]}» з цим часом або забрати секунди на свій наступний хід.</p></div>
+  <button class="big" data-a="carryNow">Грати зараз · ${Math.round(S.carry/1000)} с</button>
+  <button class="ghost" data-a="carryLater">Додати ${Math.round(S.carry/1000)} с до наступного ходу</button>`:`<button class="big" data-a="next">${more?`Раунд ${S.round+2}`:"Підсумки"}</button>`}`;
+}
+function vFinal(){
+  const r=[...S.teams].sort((a,b)=>b.score-a.score);
+  const tie=r.length>1&&r[0].score===r[1].score;
+  return `<p style="margin:0;color:#dfe6ff">Кінець гри</p>
+  <h2 class="who">${tie?"Нічия!":"Перемогли: "+esc(r[0].name)}</h2>
+  <div class="score">${r.map((t,i)=>`<div class="srow${i===0&&!tie?" cur":""}"><span>${i+1}. ${esc(t.name)}</span><b>${t.score}</b></div>`).join("")}</div>
+  <button class="big" data-a="again">Ще раз з новими словами</button>
+  <button class="ghost" data-a="newGame">Змінити налаштування</button>`;
+}
+
+function fit(){
+  const w=document.querySelector(".word");if(!w)return;
+  const c=w.parentElement,cs=getComputedStyle(c),maxW=c.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),maxH=c.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  let z=Math.round(Math.min(58,Math.max(24,maxW/5.5)));w.style.fontSize=z+"px";
+  while(z>16&&(w.scrollWidth>maxW+1||w.scrollHeight>maxH)){z-=2;w.style.fontSize=z+"px"}
+  while(z>28&&w.scrollHeight>z*1.12*3+2){z-=2;w.style.fontSize=z+"px"}
+}
+function render(){
+  const setup=S.screen==="setup";
+  $("hero").classList.toggle("small",!setup);
+  document.body.classList.toggle("game",!setup);
+  tgGuard(!setup&&S.screen!=="final");
+  const v={ready:vReady,play:vPlay,last:vLast,review:vReview,roundEnd:vRoundEnd,final:vFinal}[S.screen];
+  $("app").outerHTML=setup?`<main id="app">${vSetup()}</main>`:`<main id="app" class="stage"><div class="in">${v()}</div></main>`;
+  fit();
+}
+
+function startGame(){
+  const custom=customList();
+  const pool=shuffle([...new Set(S.set.cats.flatMap(words))].filter(w=>!custom.includes(w)));
+  S.all=[...custom,...pool.slice(0,Math.max(0,S.set.count-custom.length))];
+  if(S.all.length<5){S.err="Обери хоча б одну категорію або впиши свої слова.";return render()}
+  S.err="";S.teams.forEach((t,i)=>{t.score=0;if(!t.name.trim())t.name=NAMES[i]||"Команда "+(i+1)});
+  S.teams.forEach(t=>t.bonus=0);Object.assign(S,{round:0,turn:0,hat:shuffle([...S.all]),log:[],cur:null,screen:"ready",ask:false,paused:false,carry:0,carryTeam:-1,pending:0});
+  save();render();scrollTo(0,0);
+}
+function go(){const tm=S.teams[S.turn];S.log=[];if(S.pending){S.left=S.pending;S.pending=0}else{S.left=S.set.time*1000+(tm.bonus||0);tm.bonus=0}S.carry=0;S.paused=false;S.cur=S.hat.pop();S.screen="play";lastSec=0;lockUntil=Date.now()+300;wake(true);render();run()}
+function run(){
+  const end=Date.now()+S.left;clearInterval(tick);
+  tick=setInterval(()=>{
+    S.left=Math.max(0,end-Date.now());const s=Math.ceil(S.left/1000),el=$("tm");
+    if(el){el.textContent=s;el.classList.toggle("warn",s<=10)}
+    if(s<=5&&s>0&&s!==lastSec){beep(1000,.06)}lastSec=s;
+    if(S.left<=0)timeUp();
+  },150);
+}
+function stop(){clearInterval(tick);tick=null}
+function timeUp(){stop();hap("end");beep(660,.25);beep(440,.5,.3);try{navigator.vibrate&&navigator.vibrate(400)}catch(e){}S.screen="last";render()}
+function answer(ok){if(Date.now()<lockUntil||!S.cur)return;lockUntil=Date.now()+300;hap(ok?"ok":"skip");S.log.push({w:S.cur,ok});S.cur=null;if(S.hat.length){S.cur=S.hat.pop();render()}else{stop();S.carry=ok?S.left:0;wake(false);S.screen="review";render()}}
+function nextRound(){S.round++;if(S.round>=S.set.rounds)S.screen="final";else{S.hat=shuffle([...S.all]);S.screen="ready"}}
+function confirmTurn(){
+  const idx=S.turn,t=S.teams[idx];
+  S.log.forEach(l=>{if(l.ok)t.score++;else{S.hat.push(l.w);if(S.set.penalty&&!l.last)t.score--}});
+  shuffle(S.hat);S.log=[];S.turn=(S.turn+1)%S.teams.length;
+  if(S.hat.length){S.carry=0;S.screen="ready"}
+  else{S.carryTeam=S.carry>=2000&&S.round+1<S.set.rounds?idx:-1;if(S.carryTeam<0)S.carry=0;S.screen="roundEnd"}
+  render();
+}
+
+function act(a,v){
+  audio();
+  switch(a){
+    case"time":S.set.time=+v;break;
+    case"count":S.set.count=+v;break;
+    case"rounds":S.set.rounds=+v;break;
+    case"pen":S.set.penalty=!S.set.penalty;break;
+    case"addTeam":S.teams.push({name:NAMES.find(n=>!S.teams.some(t=>t.name===n))||"Команда "+(S.teams.length+1),score:0});break;
+    case"delTeam":S.teams.splice(+v,1);break;
+    case"startGame":case"again":return startGame();
+    case"go":return go();
+    case"ok":return answer(true);
+    case"skip":return answer(false);
+    case"pause":stop();S.paused=true;break;
+    case"resume":S.paused=false;render();return run();
+    case"endTurn":stop();wake(false);S.paused=false;S.hat.push(S.cur);S.cur=null;S.screen="review";break;
+    case"last":S.log.push({w:S.cur,ok:v==="1",last:true});S.cur=null;wake(false);S.screen="review";break;
+    case"undo":if(!S.log.length)return;{const l=S.log.pop();S.hat.push(S.cur);S.cur=l.w;}break;
+    case"no18":S.set.cats=S.set.cats.filter(k=>!CATS[k].n.includes("18+"));break;
+    case"allcats":S.set.cats=S.set.cats.length===Object.keys(CATS).length?[]:Object.keys(CATS);break;
+    case"flip":S.log[+v].ok=!S.log[+v].ok;break;
+    case"confirm":return confirmTurn();
+    case"next":S.carry=0;S.carryTeam=-1;nextRound();break;
+    case"carryNow":S.turn=S.carryTeam;S.pending=S.carry;S.carry=0;S.carryTeam=-1;nextRound();break;
+    case"carryLater":{const tm=S.teams[S.carryTeam];tm.bonus=(tm.bonus||0)+S.carry;S.carry=0;S.carryTeam=-1;nextRound();}break;
+    case"askquit":S.ask=true;break;
+    case"noquit":S.ask=false;break;
+    case"quit":S.ask=false;S.screen="final";break;
+    case"newGame":S.teams.forEach(t=>t.score=0);S.screen="setup";render();return scrollTo(0,0);
+  }
+  save();render();
+}
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)act(b.dataset.a,b.dataset.v)});
+document.addEventListener("input",e=>{const el=e.target;
+  if(el.id&&el.id.startsWith("t-")){S.teams[+el.id.slice(2)].name=el.value;save()}
+  else if(el.id==="custom"){S.set.custom=el.value;save()}});
+document.addEventListener("change",e=>{const c=e.target.dataset&&e.target.dataset.cat;if(!c)return;
+  S.set.cats=Object.keys(CATS).filter(k=>{const x=$("c-"+k);return x&&x.checked});save();render()});
+addEventListener("resize",fit);try{document.fonts.ready.then(fit)}catch(e){}
+document.addEventListener("visibilitychange",()=>{if(!S||S.screen!=="play"||S.paused)return;if(document.visibilityState==="hidden")act("pause");else wake(true)});
+document.addEventListener("keydown",e=>{
+  if(!S||e.target.closest("input,textarea")||e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key,map=S.screen==="play"?(S.paused?{" ":"resume",Enter:"resume",Escape:"resume"}:{ArrowRight:"ok",Enter:"ok",ArrowLeft:"skip"," ":"pause",Escape:"pause",Backspace:"undo"}):S.screen==="ready"?{Enter:"go"}:S.screen==="last"?{ArrowRight:"last1",Enter:"last1",ArrowLeft:"last0"}:{};
+  const a=map[k];if(!a)return;e.preventDefault();
+  if(a==="last1"||a==="last0")act("last",a.slice(4));else act(a);
+});
+
+function start(d){
+  if(d&&d.screen&&d.set){S=d;if(S.screen==="play"){S.paused=true}}else{S=fresh();load()}
+  render();if(S.screen==="play"&&!S.paused)run();
+  window.claude?.hot?.snapshot?.(()=>S);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
