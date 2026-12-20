@@ -114,6 +114,13 @@ body.game{background:var(--blue)}
 .item.yes span:last-child{background:var(--sun);color:#0e1a3d}
 .link{background:none;color:#dfe6ff;text-decoration:underline;font-weight:600}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sth{font-size:18px;color:#fff;margin-top:8px}
+.stg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
+.st{background:rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;display:grid;gap:2px}
+.st span{color:#b9c5f5;font-size:13px;font-weight:600}.st>b{font:800 19px/1.2 Unbounded,sans-serif;color:var(--sun);overflow-wrap:anywhere}.st small{color:#dfe6ff;font-size:13px}
+.bars{display:grid;gap:6px;margin-top:6px}.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;align-items:center;gap:8px;font-size:13px}.bar i{font-style:normal;color:#dfe6ff}.bar em{display:block;height:12px;border-radius:6px;background:var(--sun)}.bar b{font-weight:800}
+.tst{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
+.tc{background:rgba(255,255,255,.08);border-radius:14px;padding:12px 14px;display:grid;gap:2px;font-size:14px;color:#dfe6ff}.tc b{color:#fff;font-size:16px;overflow-wrap:anywhere}.tc.fast{outline:2px solid var(--sun)}.tc small{color:var(--sun);font-size:12px;font-weight:800;margin-left:4px}
 </style>
 
 <script>
@@ -145,7 +152,9 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const words=c=>CATS[c].w.split("|");
-let S,tick=null,ac=null,wl=null,lastSec=0,lockUntil=0;
+let S,tick=null,ac=null,wl=null,lastSec=0,lockUntil=0,endAt=0;
+const curLeft=()=>tick?Math.max(0,endAt-Date.now()):S.left;
+const sec=ms=>(Math.round(ms/100)/10).toFixed(1).replace(".",",")+" с";
 // Telegram Mini App: працює лише всередині Телеграму, у браузері нічого не змінює
 const inTG=/tgWebApp/.test(location.hash)||!!window.TelegramWebviewProxy;
 let TG=null;
@@ -161,7 +170,7 @@ if(window.Telegram&&window.Telegram.WebApp)tgInit();
 else if(inTG){const sc=document.createElement("script");sc.src="https://telegram.org/js/telegram-web-app.js";sc.onload=tgInit;document.head.appendChild(sc)}
 
 
-function fresh(){return{screen:"setup",teams:[{name:NAMES[0],score:0},{name:NAMES[1],score:0}],set:{time:60,count:40,penalty:true,rounds:3,cats:Object.keys(CATS),custom:""},all:[],hat:[],round:0,turn:0,log:[],left:0,cur:null,paused:false,err:"",ask:false,carry:0,carryTeam:-1,pending:0}}
+function fresh(){return{screen:"setup",teams:[{name:NAMES[0],score:0},{name:NAMES[1],score:0}],set:{time:60,count:40,penalty:true,rounds:3,cats:Object.keys(CATS),custom:""},all:[],hat:[],round:0,turn:0,log:[],left:0,cur:null,paused:false,err:"",ask:false,carry:0,carryTeam:-1,pending:0,hist:[],turns:[],wordLeft:0}}
 function save(){try{localStorage.setItem("shapka-ua",JSON.stringify({teams:S.teams.map(t=>t.name),set:S.set,known:Object.keys(CATS)}))}catch(e){}}
 const GKEY="kartuz-game";
 function saveGame(){try{if(S.screen==="final")localStorage.removeItem(GKEY);else if(S.screen!=="setup")localStorage.setItem(GKEY,JSON.stringify(S))}catch(e){}}
@@ -175,7 +184,7 @@ function loadGame(){try{const g=JSON.parse(localStorage.getItem(GKEY));
   if(!int(g.turn,0,g.teams.length-1)||!int(g.round,0,g.set.rounds-1)||!(g.left>=0))return null;
   if((g.screen==="play"||g.screen==="last")&&!str(g.cur))return null;
   if(g.screen==="ready"&&!g.hat.length)return null;
-  g.carryTeam=int(g.carryTeam,0,g.teams.length-1)?g.carryTeam:-1;g.carry=g.carry>0?g.carry:0;g.pending=g.pending>0?g.pending:0;g.penalty=undefined;g.set.penalty=g.set.penalty!==false;g.paused=!!g.paused;g.err="";g.ask=false;
+  g.carryTeam=int(g.carryTeam,0,g.teams.length-1)?g.carryTeam:-1;g.carry=g.carry>0?g.carry:0;g.pending=g.pending>0?g.pending:0;g.penalty=undefined;g.set.penalty=g.set.penalty!==false;g.paused=!!g.paused;g.err="";g.ask=false;g.hist=Array.isArray(g.hist)?g.hist.filter(h=>h&&str(h.w)&&int(h.team,0,g.teams.length-1)):[];g.turns=Array.isArray(g.turns)?g.turns:[];g.wordLeft=g.wordLeft>=0?g.wordLeft:g.left;
   return g}catch(e){}return null}
 function sanitize(){const d=fresh().set,x=S.set;
   if(![30,45,60,90].includes(x.time))x.time=d.time;if(![30,40,60,80].includes(x.count))x.count=d.count;if(![1,3].includes(x.rounds))x.rounds=d.rounds;
@@ -257,9 +266,29 @@ function vRoundEnd(){
   return `<h2 class="who">Раунд ${S.round+1} завершено</h2>
   <p style="margin:0;color:#dfe6ff">Картуз порожній.${more?` Далі: ${ROUNDS[S.round+1][0].toLowerCase()}, ті самі слова.`:""}</p>
   ${scoreRows(-1)}
+  ${(()=>{const r=(S.hist||[]).filter(h=>h.ok&&h.ms>0&&h.round===S.round);if(!r.length)return"";const f=r.reduce((m,x)=>x.ms<m.ms?x:m,r[0]);return `<p style="margin:0;color:#dfe6ff">Найшвидше в цьому раунді: <b style="color:var(--sun)">${esc(f.w)}</b> за ${sec(f.ms)} (${esc(S.teams[f.team].name)})</p>`})()}
   ${S.carryTeam>=0?`<div class="rule"><h3>${esc(S.teams[S.carryTeam].name)}: лишилось ${Math.round(S.carry/1000)} с</h3><p>Можна одразу почати «${ROUNDS[S.round+1][0]}» з цим часом або забрати секунди на свій наступний хід.</p></div>
   <button class="big" data-a="carryNow">Грати зараз · ${Math.round(S.carry/1000)} с</button>
   <button class="ghost" data-a="carryLater">Додати ${Math.round(S.carry/1000)} с до наступного ходу</button>`:`<button class="big" data-a="next">${more?`Раунд ${S.round+2}`:"Підсумки"}</button>`}`;
+}
+function stats(){
+  const H=S.hist||[],ok=H.filter(h=>h.ok&&h.ms>0),N=S.teams.length,out=[];
+  if(!H.length)return "";
+  const by=(a,f)=>a.reduce((m,x)=>f(x)<f(m)?x:m,a[0]);
+  const row=(k,v,sub)=>`<div class="st"><span>${k}</span><b>${v}</b>${sub?`<small>${sub}</small>`:""}</div>`;
+  if(ok.length){const f=by(ok,h=>h.ms),sl=by(ok,h=>-h.ms);
+    out.push(row("Найшвидше вгадали",esc(f.w),`${sec(f.ms)} · ${esc(S.teams[f.team].name)} · ${ROUNDS[S.set.rounds===1?0:f.round][0].toLowerCase()}`));
+    out.push(row("Найдовше вгадували",esc(sl.w),`${sec(sl.ms)} · ${esc(S.teams[sl.team].name)} · ${ROUNDS[S.set.rounds===1?0:sl.round][0].toLowerCase()}`));}
+  const sk={};H.filter(h=>!h.ok&&!h.last).forEach(h=>sk[h.w]=(sk[h.w]||0)+1);const top=Object.entries(sk).sort((a,b)=>b[1]-a[1])[0];
+  if(top)out.push(row("Найчастіше пропускали",esc(top[0]),`${top[1]} ${top[1]===1?"раз":top[1]<5?"рази":"разів"}`));
+  const T=(S.turns||[]).filter(t=>t.ok>0);if(T.length){const b=by(T,t=>-t.ok);out.push(row("Найкращий хід",`${b.ok} ${b.ok%10===1&&b.ok%100!==11?"слово":[2,3,4].includes(b.ok%10)&&![12,13,14].includes(b.ok%100)?"слова":"слів"}`,`${esc(S.teams[b.team].name)} · ${ROUNDS[S.set.rounds===1?0:b.round][0].toLowerCase()}`))}
+  const rounds=[...new Set(ok.map(h=>h.round))].sort();
+  const avg=a=>a.length?a.reduce((s,h)=>s+h.ms,0)/a.length:0;
+  const rr=S.set.rounds>1&&rounds.length>1?`<div class="st"><span>Середній час на слово</span><div class="bars">${rounds.map(r=>{const v=avg(ok.filter(h=>h.round===r)),mx=Math.max(...rounds.map(q=>avg(ok.filter(h=>h.round===q))));return `<div class="bar"><i>${ROUNDS[r][0]}</i><em style="width:${Math.max(8,v/mx*100)}%"></em><b>${sec(v)}</b></div>`}).join("")}</div></div>`:"";
+  const teams=S.teams.map((t,i)=>{const mine=H.filter(h=>h.team===i),g=mine.filter(h=>h.ok),s=mine.filter(h=>!h.ok&&!h.last),f=g.filter(h=>h.ms>0);return{t,i,g:g.length,s:s.length,a:avg(f),fast:f.length?by(f,h=>h.ms):null}});
+  const speed=teams.filter(x=>x.g).sort((a,b)=>a.a-b.a)[0];
+  return `<h3 class="sth">Статистика гри</h3><div class="stg">${out.join("")}</div>${rr}
+  <h3 class="sth">По командах</h3><div class="tst">${teams.map(x=>`<div class="tc${speed&&speed.i===x.i&&N>1?" fast":""}"><b>${esc(x.t.name)}${speed&&speed.i===x.i&&N>1?` <small>найшвидші</small>`:""}</b><span>вгадали ${x.g} · пропустили ${x.s}</span><span>в середньому ${x.g?sec(x.a):"—"} на слово</span>${x.fast?`<span>найшвидше: ${esc(x.fast.w)} (${sec(x.fast.ms)})</span>`:""}</div>`).join("")}</div>`;
 }
 function vFinal(){
   const r=[...S.teams].sort((a,b)=>b.score-a.score);
@@ -267,6 +296,7 @@ function vFinal(){
   return `<p style="margin:0;color:#dfe6ff">Кінець гри</p>
   <h2 class="who">${tie?"Нічия!":"Перемогли: "+esc(r[0].name)}</h2>
   <div class="score">${r.map((t,i)=>`<div class="srow${i===0&&!tie?" cur":""}"><span>${i+1}. ${esc(t.name)}</span><b>${t.score}</b></div>`).join("")}</div>
+  ${stats()}
   <button class="big" data-a="again">Ще раз з новими словами</button>
   <button class="ghost" data-a="newGame">Змінити налаштування</button>`;
 }
@@ -298,12 +328,12 @@ function startGame(){
   S.all=[...custom,...pool.slice(0,Math.max(0,S.set.count-custom.length))];
   if(S.all.length<5){S.err="Обери хоча б одну категорію або впиши свої слова.";return render()}
   S.err="";S.saved=null;S.teams.forEach((t,i)=>{t.score=0;if(!t.name.trim())t.name=NAMES[i]||"Команда "+(i+1)});
-  S.teams.forEach(t=>t.bonus=0);Object.assign(S,{round:0,turn:0,hat:shuffle([...S.all]),log:[],cur:null,screen:"ready",ask:false,paused:false,carry:0,carryTeam:-1,pending:0});
+  S.teams.forEach(t=>t.bonus=0);Object.assign(S,{hist:[],turns:[],round:0,turn:0,hat:shuffle([...S.all]),log:[],cur:null,screen:"ready",ask:false,paused:false,carry:0,carryTeam:-1,pending:0});
   save();render();scrollTo(0,0);
 }
-function go(){const tm=S.teams[S.turn];S.log=[];if(S.pending){S.left=S.pending;S.pending=0}else{S.left=S.set.time*1000+(tm.bonus||0);tm.bonus=0}S.carry=0;S.paused=false;S.cur=S.hat.pop();S.screen="play";lastSec=0;lockUntil=Date.now()+300;wake(true);render();run()}
+function go(){const tm=S.teams[S.turn];S.log=[];if(S.pending){S.left=S.pending;S.pending=0}else{S.left=S.set.time*1000+(tm.bonus||0);tm.bonus=0}S.carry=0;S.paused=false;S.cur=S.hat.pop();S.screen="play";S.wordLeft=S.left;S.turnLeft=S.left;lastSec=0;lockUntil=Date.now()+300;wake(true);render();run()}
 function run(){
-  const end=Date.now()+S.left;clearInterval(tick);
+  const end=endAt=Date.now()+S.left;clearInterval(tick);
   tick=setInterval(()=>{
     S.left=Math.max(0,end-Date.now());const s=Math.ceil(S.left/1000),el=$("tm");
     if(el){el.textContent=s;el.classList.toggle("warn",s<=10)}
@@ -313,11 +343,13 @@ function run(){
 }
 function stop(){clearInterval(tick);tick=null}
 function timeUp(){stop();hap("end");beep(660,.25);beep(440,.5,.3);try{navigator.vibrate&&navigator.vibrate(400)}catch(e){}S.screen="last";render()}
-function answer(ok){if(Date.now()<lockUntil||!S.cur)return;lockUntil=Date.now()+300;hap(ok?"ok":"skip");S.log.push({w:S.cur,ok});S.cur=null;if(S.hat.length){S.cur=S.hat.pop();render()}else{stop();S.carry=ok?S.left:0;wake(false);S.screen="review";render()}}
+function answer(ok){if(Date.now()<lockUntil||!S.cur)return;lockUntil=Date.now()+300;hap(ok?"ok":"skip");S.left=curLeft();S.log.push({w:S.cur,ok,ms:Math.max(0,S.wordLeft-S.left)});S.wordLeft=S.left;S.cur=null;if(S.hat.length){S.cur=S.hat.pop();render()}else{stop();S.carry=ok?S.left:0;wake(false);S.screen="review";render()}}
 function nextRound(){S.round++;if(S.round>=S.set.rounds)S.screen="final";else{S.hat=shuffle([...S.all]);S.screen="ready"}}
 function confirmTurn(){
   const idx=S.turn,t=S.teams[idx];
-  S.log.forEach(l=>{if(l.ok)t.score++;else{S.hat.push(l.w);if(S.set.penalty&&!l.last)t.score--}});
+  S.hist=S.hist||[];S.turns=S.turns||[];
+  S.log.forEach(l=>{S.hist.push({w:l.w,ok:l.ok,ms:l.ms||0,last:!!l.last,team:idx,round:S.round});if(l.ok)t.score++;else{S.hat.push(l.w);if(S.set.penalty&&!l.last)t.score--}});
+  S.turns.push({team:idx,round:S.round,ok:S.log.filter(l=>l.ok).length});
   shuffle(S.hat);S.log=[];S.turn=(S.turn+1)%S.teams.length;
   if(S.hat.length){S.carry=0;S.screen="ready"}
   else{S.carryTeam=S.carry>=2000&&S.round+1<S.set.rounds?idx:-1;if(S.carryTeam<0)S.carry=0;S.screen="roundEnd"}
@@ -337,11 +369,11 @@ function act(a,v){
     case"go":if(S.screen!=="ready"||!S.hat.length)return;return go();
     case"ok":if(S.screen!=="play"||S.paused)return;return answer(true);
     case"skip":if(S.screen!=="play"||S.paused)return;return answer(false);
-    case"pause":if(S.screen!=="play")return;stop();S.paused=true;break;
+    case"pause":if(S.screen!=="play")return;S.left=curLeft();stop();S.paused=true;break;
     case"resume":if(S.screen!=="play"||!S.paused)return;S.paused=false;render();return run();
     case"endTurn":if(S.screen!=="play")return;stop();wake(false);S.paused=false;S.hat.push(S.cur);S.cur=null;S.screen="review";break;
-    case"last":if(S.screen!=="last"||!S.cur)return;S.log.push({w:S.cur,ok:v==="1",last:true});S.cur=null;wake(false);S.screen="review";break;
-    case"undo":if(S.screen!=="play"||S.paused||!S.log.length)return;{const l=S.log.pop();S.hat.push(S.cur);S.cur=l.w;}break;
+    case"last":if(S.screen!=="last"||!S.cur)return;S.log.push({w:S.cur,ok:v==="1",last:true,ms:Math.max(0,S.wordLeft)});S.cur=null;wake(false);S.screen="review";break;
+    case"undo":if(S.screen!=="play"||S.paused||!S.log.length)return;{const l=S.log.pop();S.hat.push(S.cur);S.cur=l.w;S.left=curLeft();S.wordLeft=S.left+(l.ms||0);}break;
     case"no18":S.set.cats=S.set.cats.filter(k=>!CATS[k].n.includes("18+"));break;
     case"allcats":S.set.cats=S.set.cats.length===Object.keys(CATS).length?[]:Object.keys(CATS);break;
     case"flip":if(!S.log[+v])return;S.log[+v].ok=!S.log[+v].ok;break;
