@@ -111,16 +111,16 @@ body.game{background:var(--blue)}
 .list{display:grid;gap:8px}
 .item{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:rgba(255,255,255,.1);color:#fff;font-weight:600;font-size:17px}
 .item span:first-child{overflow-wrap:anywhere}.item span:last-child{flex:none;font-weight:800;padding:4px 10px;border-radius:10px;background:#0f2a86}
-.item.yes span:last-child{background:var(--sun);color:#0e1a3d}
+.item.rec{opacity:.7;padding:10px 16px;border-radius:14px}.item.yes span:last-child{background:var(--sun);color:#0e1a3d}
 .link{background:none;color:#dfe6ff;text-decoration:underline;font-weight:600}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sth{font-size:18px;color:#fff;margin-top:8px}
 .stg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
 .st{background:rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;display:grid;gap:2px}
-.st span{color:#b9c5f5;font-size:13px;font-weight:600}.st>b{font:800 19px/1.2 Unbounded,sans-serif;color:var(--sun);overflow-wrap:anywhere}.st small{color:#dfe6ff;font-size:13px}
-.bars{display:grid;gap:6px;margin-top:6px}.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;align-items:center;gap:8px;font-size:13px}.bar i{font-style:normal;color:#dfe6ff}.bar em{display:block;height:12px;border-radius:6px;background:var(--sun)}.bar b{font-weight:800}
+.st span{color:#b9c5f5;font-size:13px;font-weight:600}.st>b{font:800 19px/1.2 Unbounded,sans-serif;color:var(--sun);overflow-wrap:anywhere}.st small{color:#dfe6ff;font-size:13px;overflow-wrap:anywhere}
+.bars{display:grid;gap:6px;margin-top:6px}.bar{display:grid;grid-template-columns:minmax(0,6.5em) minmax(0,1fr) auto;align-items:center;gap:8px;font-size:13px}.bar i{font-style:normal;color:#dfe6ff}.bar em{display:block;height:12px;border-radius:6px;background:var(--sun)}.bar b{font-weight:800}
 .tst{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
-.tc{background:rgba(255,255,255,.08);border-radius:14px;padding:12px 14px;display:grid;gap:2px;font-size:14px;color:#dfe6ff}.tc b{color:#fff;font-size:16px;overflow-wrap:anywhere}.tc.fast{outline:2px solid var(--sun)}.tc small{color:var(--sun);font-size:12px;font-weight:800;margin-left:4px}
+.tc{background:rgba(255,255,255,.08);border-radius:14px;padding:12px 14px;display:grid;gap:2px;font-size:14px;color:#dfe6ff}.tc b{color:#fff;font-size:16px;overflow-wrap:anywhere}.tc span{overflow-wrap:anywhere}.tc.fast{outline:2px solid var(--sun)}.tc small{color:var(--sun);font-size:12px;font-weight:800;margin-left:4px}
 </style>
 
 <script>
@@ -220,7 +220,7 @@ function vSetup(){
   <div class="startbar"><button class="big" data-a="startGame">Почати гру · ${Math.min(S.set.count,pool+customList().length)||Math.min(S.set.count,customList().length)} слів</button></div>
   <div class="box"><details><summary>Правила коротко</summary><ol>
   <li>Команда отримує хід: один пояснює, решта вгадують, поки йде таймер.</li>
-  <li>«Вгадали» дає +1. «Пропуск» повертає слово в картуз (і знімає бал, якщо ввімкнено).</li>
+  <li>«Вгадали» дає +1. «Пропуск» відкладає слово (і знімає бал, якщо ввімкнено). Коли картуз спорожніє, пропущені слова повертаються по колу, поки йде час.</li>
   <li>Коли час вийшов, останнє слово можна дотягнути: якщо встигли, тисни «Так».</li>
   <li>Після ходу можна виправити помилки в списку, тоді хід переходить далі.</li>
   <li>Раунд закінчується, коли картуз порожній. У трьох раундах ті самі слова: пояснення, крокодил, одне слово.</li>
@@ -241,7 +241,7 @@ function vReady(){
 function vPlay(){
   const ok=S.log.filter(l=>l.ok).length;
   return `<div class="meta"><span>${esc(S.teams[S.turn].name)} · ${ROUNDS[mode()][0]}</span><span class="btns"><button class="ghost" data-a="undo" aria-label="Повернути попереднє слово"${S.log.length?"":" disabled"}>↶ Назад</button><button class="ghost" data-a="pause">Пауза</button></span></div>
-  <div class="meta"><b id="tm" class="tm${S.left<=10000?" warn":""}">${Math.ceil(S.left/1000)}</b><span>Вгадано: ${ok}<br>Ще в картузі: ${S.hat.length}</span></div>
+  <div class="meta"><b id="tm" class="tm${S.left<=10000?" warn":""}">${Math.ceil(S.left/1000)}</b><span>Вгадано: ${ok}<br>Ще в картузі: ${S.hat.length}${(()=>{const n=S.log.filter(l=>!l.ok&&!l.recycled).length;return n?` <small>+${n} пропущ.</small>`:""})()}</span></div>
   <div class="card"><div class="word" aria-live="polite">${S.paused?"…":esc(S.cur)}</div></div>
   <div class="acts"><button class="skipb" data-a="skip">Пропуск</button><button class="okb" data-a="ok">Вгадали</button></div>
   <p class="keys">→ або Enter — вгадали · ← — пропуск · пробіл — пауза</p>
@@ -258,7 +258,7 @@ function vReview(){
   S.log.forEach(l=>{if(l.ok)d++;else if(S.set.penalty&&!l.last)d--});
   return `<h2 class="who">${esc(t.name)}: ${d>0?"+":""}${d}</h2>
   <p style="margin:0;color:#dfe6ff">Перевір список. Натисни на слово, щоб виправити.</p>
-  <div class="list">${S.log.length?S.log.map((l,i)=>`<button class="item${l.ok?" yes":""}" data-a="flip" data-v="${i}"><span>${esc(l.w)}</span><span>${l.ok?"✓ вгадали":l.last?"не встигли":"✕ пропуск"}</span></button>`).join(""):`<p>Жодного слова за цей хід.</p>`}</div>
+  <div class="list">${S.log.length?S.log.map((l,i)=>l.recycled?`<div class="item rec"><span>${esc(l.w)}</span><span>↻ пропуск</span></div>`:`<button class="item${l.ok?" yes":""}" data-a="flip" data-v="${i}"><span>${esc(l.w)}</span><span>${l.ok?"✓ вгадали":l.last?"не встигли":"✕ пропуск"}</span></button>`).join(""):`<p>Жодного слова за цей хід.</p>`}</div>
   <button class="big" data-a="confirm">Підтвердити</button>`;
 }
 function vRoundEnd(){
@@ -343,12 +343,13 @@ function run(){
 }
 function stop(){clearInterval(tick);tick=null}
 function timeUp(){stop();hap("end");beep(660,.25);beep(440,.5,.3);try{navigator.vibrate&&navigator.vibrate(400)}catch(e){}S.screen="last";render()}
-function answer(ok){if(Date.now()<lockUntil||!S.cur)return;lockUntil=Date.now()+300;hap(ok?"ok":"skip");S.left=curLeft();S.log.push({w:S.cur,ok,ms:Math.max(0,S.wordLeft-S.left)});S.wordLeft=S.left;S.cur=null;if(S.hat.length){S.cur=S.hat.pop();render()}else{stop();S.carry=ok?S.left:0;wake(false);S.screen="review";render()}}
+function answer(ok){if(Date.now()<lockUntil||!S.cur)return;lockUntil=Date.now()+300;hap(ok?"ok":"skip");S.left=curLeft();S.log.push({w:S.cur,ok,ms:Math.max(0,S.wordLeft-S.left)});S.wordLeft=S.left;S.cur=null;if(!S.hat.length){const back=S.log.filter(l=>!l.ok&&!l.recycled);back.forEach(l=>l.recycled=true);S.hat=shuffle(back.map(l=>l.w));if(S.hat.length>1&&S.hat[S.hat.length-1]===S.log[S.log.length-1].w)[S.hat[0],S.hat[S.hat.length-1]]=[S.hat[S.hat.length-1],S.hat[0]]}
+  if(S.hat.length){S.cur=S.hat.pop();render()}else{stop();S.carry=S.left;wake(false);S.screen="review";render()}}
 function nextRound(){S.round++;if(S.round>=S.set.rounds)S.screen="final";else{S.hat=shuffle([...S.all]);S.screen="ready"}}
 function confirmTurn(){
   const idx=S.turn,t=S.teams[idx];
   S.hist=S.hist||[];S.turns=S.turns||[];
-  S.log.forEach(l=>{S.hist.push({w:l.w,ok:l.ok,ms:l.ms||0,last:!!l.last,team:idx,round:S.round});if(l.ok)t.score++;else{S.hat.push(l.w);if(S.set.penalty&&!l.last)t.score--}});
+  S.log.forEach(l=>{S.hist.push({w:l.w,ok:l.ok,ms:l.ms||0,last:!!l.last,team:idx,round:S.round});if(l.ok)t.score++;else{if(!l.recycled)S.hat.push(l.w);if(S.set.penalty&&!l.last)t.score--}});
   S.turns.push({team:idx,round:S.round,ok:S.log.filter(l=>l.ok).length});
   shuffle(S.hat);S.log=[];S.turn=(S.turn+1)%S.teams.length;
   if(S.hat.length){S.carry=0;S.screen="ready"}
@@ -373,10 +374,10 @@ function act(a,v){
     case"resume":if(S.screen!=="play"||!S.paused)return;S.paused=false;render();return run();
     case"endTurn":if(S.screen!=="play")return;stop();wake(false);S.paused=false;S.hat.push(S.cur);S.cur=null;S.screen="review";break;
     case"last":if(S.screen!=="last"||!S.cur)return;S.log.push({w:S.cur,ok:v==="1",last:true,ms:Math.max(0,S.wordLeft)});S.cur=null;wake(false);S.screen="review";break;
-    case"undo":if(S.screen!=="play"||S.paused||!S.log.length)return;{const l=S.log.pop();S.hat.push(S.cur);S.cur=l.w;S.left=curLeft();S.wordLeft=S.left+(l.ms||0);}break;
+    case"undo":if(S.screen!=="play"||S.paused||!S.log.length)return;{const l=S.log.pop();S.hat.push(S.cur);S.hat=S.hat.filter(w=>w!==l.w);S.cur=l.w;S.left=curLeft();S.wordLeft=S.left+(l.ms||0);}break;
     case"no18":S.set.cats=S.set.cats.filter(k=>!CATS[k].n.includes("18+"));break;
     case"allcats":S.set.cats=S.set.cats.length===Object.keys(CATS).length?[]:Object.keys(CATS);break;
-    case"flip":if(!S.log[+v])return;S.log[+v].ok=!S.log[+v].ok;break;
+    case"flip":if(!S.log[+v]||S.log[+v].recycled)return;S.log[+v].ok=!S.log[+v].ok;break;
     case"confirm":if(S.screen!=="review")return;return confirmTurn();
     case"next":if(S.screen!=="roundEnd")return;S.carry=0;S.carryTeam=-1;nextRound();break;
     case"carryNow":if(S.carryTeam<0)return;S.turn=S.carryTeam;S.pending=S.carry;S.carry=0;S.carryTeam=-1;nextRound();break;
