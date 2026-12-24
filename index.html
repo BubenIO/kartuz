@@ -115,6 +115,7 @@ body.game{background:var(--blue)}
 .link{background:none;color:#dfe6ff;text-decoration:underline;font-weight:600}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sth{font-size:18px;color:#fff;margin-top:8px}
+.tbr{border:2px solid var(--sun)}.tbh{display:grid;gap:8px}
 .stg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
 .st{background:rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;display:grid;gap:2px}
 .st span{color:#b9c5f5;font-size:13px;font-weight:600}.st>b{font:800 19px/1.2 Unbounded,sans-serif;color:var(--sun);overflow-wrap:anywhere}.st small{color:#dfe6ff;font-size:13px;overflow-wrap:anywhere}
@@ -178,10 +179,13 @@ function loadGame(){try{const g=JSON.parse(localStorage.getItem(GKEY));
   const str=x=>typeof x==="string"&&x.length>0,int=(x,lo,hi)=>Number.isInteger(x)&&x>=lo&&x<=hi;
   if(!g||typeof g!=="object"||!g.set||![1,3].includes(g.set.rounds)||![30,45,60,90].includes(g.set.time))return null;
   if(!["ready","play","last","review","roundEnd"].includes(g.screen))return null;
-  if(!Array.isArray(g.all)||g.all.length<5||!g.all.every(str)||!Array.isArray(g.hat)||!g.hat.every(w=>g.all.includes(w)))return null;
+  if(g.tb&&!(typeof g.tb==="object"&&CATS[g.tb.cat]&&g.tb.active&&Array.isArray(g.tb.teams)&&g.tb.teams.length>1&&Array.isArray(g.tb.used)&&Array.isArray(g.tb.history)&&g.tb.res&&typeof g.tb.res==="object"&&Number.isInteger(g.tb.pos)&&g.tb.pos>=0&&g.tb.pos<g.tb.teams.length))g.tb=null;
+  const okW=new Set([...(Array.isArray(g.all)?g.all:[]),...(g.tb?words(g.tb.cat):[])]);
+  if(!Array.isArray(g.all)||g.all.length<5||!g.all.every(str)||!Array.isArray(g.hat)||!g.hat.every(w=>okW.has(w)))return null;
   if(!Array.isArray(g.log)||!g.log.every(l=>l&&str(l.w)&&typeof l.ok==="boolean"))return null;
   if(!Array.isArray(g.teams)||g.teams.length<2||g.teams.length>6||!g.teams.every(t=>t&&typeof t.name==="string"&&Number.isInteger(t.score)))return null;
-  if(!int(g.turn,0,g.teams.length-1)||!int(g.round,0,g.set.rounds-1)||!(g.left>=0))return null;
+  if(!int(g.turn,0,g.teams.length-1)||!int(g.round,0,g.set.rounds-(g.tb?0:1))||!(g.left>=0))return null;
+  if(g.tb&&(!g.tb.teams.every(i=>int(i,0,g.teams.length-1))||g.tb.teams[g.tb.pos]!==g.turn))return null;
   if((g.screen==="play"||g.screen==="last")&&!str(g.cur))return null;
   if(g.screen==="ready"&&!g.hat.length)return null;
   g.carryTeam=int(g.carryTeam,0,g.teams.length-1)?g.carryTeam:-1;g.carry=g.carry>0?g.carry:0;g.pending=g.pending>0?g.pending:0;g.penalty=undefined;g.set.penalty=g.set.penalty!==false;g.paused=!!g.paused;g.err="";g.ask=false;g.hist=Array.isArray(g.hist)?g.hist.filter(h=>h&&str(h.w)&&int(h.team,0,g.teams.length-1)):[];g.turns=Array.isArray(g.turns)?g.turns:[];g.wordLeft=g.wordLeft>=0?g.wordLeft:g.left;
@@ -197,7 +201,8 @@ function beep(f,d,w=0){if(!ac)return;try{const o=ac.createOscillator(),g=ac.crea
 function wake(on){try{if(on&&navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>wl=l).catch(()=>{});else if(wl){wl.release();wl=null}}catch(e){}}
 
 function scoreRows(hl){return `<div class="score">${S.teams.map((t,i)=>`<div class="srow${i===hl?" cur":""}"><span>${esc(t.name)}${t.bonus?` <small>+${Math.round(t.bonus/1000)} с</small>`:""}</span><b>${t.score}</b></div>`).join("")}</div>`}
-function mode(){return S.set.rounds===1?0:S.round}
+function mode(){return S.tb&&S.tb.active||S.set.rounds===1?0:S.round}
+const inTB=()=>!!(S.tb&&S.tb.active);
 
 function vSetup(){
   const pool=new Set(S.set.cats.flatMap(words)).size;
@@ -208,7 +213,7 @@ function vSetup(){
   ${S.teams.length<6?`<button class="add" data-a="addTeam">+ Додати команду</button>`:""}<p class="hint">Пари або команди по 2–4 людини. Пояснюють по черзі всередині команди.</p></div>
   <div class="grid2">
     <div class="box"><p class="lbl">Час на хід</p><div class="chips">${chips("time",[30,45,60,90],S.set.time,v=>v+" с")}</div>
-      <p class="lbl" style="margin-top:16px">Слів у картузі</p><p class="hint" style="margin:-4px 0 8px">Непарна кількість зменшує шанс нічиєї.</p><div class="chips">${chips("count",[35,45,65],S.set.count,v=>v)}</div></div>
+      <p class="lbl" style="margin-top:16px">Слів у картузі</p><div class="chips">${chips("count",[35,45,65],S.set.count,v=>v)}</div></div>
     <div class="box"><p class="lbl">Раунди</p><div class="chips">${chips("rounds",[1,3],S.set.rounds,v=>v===1?"1: лише пояснення":"3: слова, крокодил, одне слово")}</div>
       <div class="toggle" style="margin-top:16px"><button class="sw${S.set.penalty?" on":""}" data-a="pen" role="switch" aria-checked="${S.set.penalty}" aria-label="Мінус бал за пропуск"></button>Мінус бал за пропуск</div></div>
   </div>
@@ -229,6 +234,12 @@ function vSetup(){
 function customList(){return[...new Set(S.set.custom.split(/[\n,;]+/).map(s=>s.trim().slice(0,60)).filter(Boolean))]}
 
 function vReady(){
+  if(inTB()){const t=S.tb;return `<div class="meta"><span>Тай-брейк · коло ${t.n}</span><span>${t.pos+1} з ${t.teams.length}</span></div>
+  <div><p style="margin:0;color:#dfe6ff">Хід команди</p><h2 class="who">${esc(S.teams[S.turn].name)}</h2></div>
+  <div class="rule tbr"><h3>Бліц 60 с · ${esc(CATS[t.cat].n)}</h3><p>Категорію гра вибрала випадково, однакову для всіх. Пояснюй словами. Пропуски без штрафу, рахуються лише вгадані.</p></div>
+  <button class="big" data-a="go">Поїхали · 60 с</button><p class="keys">Enter — старт</p>
+  <div class="score">${t.teams.map(i=>`<div class="srow${i===S.turn?" cur":""}"><span>${esc(S.teams[i].name)}</span><b>${i in t.res?t.res[i]:"—"}</b></div>`).join("")}</div>
+  <button class="link" data-a="tbCancel">Скасувати тай-брейк</button>`}
   const m=ROUNDS[mode()];
   return `<div class="meta"><span>Раунд ${S.round+1} з ${S.set.rounds}</span><span>У картузі: ${S.hat.length}</span></div>
   <div><p style="margin:0;color:#dfe6ff">Хід команди</p><h2 class="who">${esc(S.teams[S.turn].name)}</h2></div>
@@ -240,7 +251,7 @@ function vReady(){
 }
 function vPlay(){
   const ok=S.log.filter(l=>l.ok).length;
-  return `<div class="meta"><span>${esc(S.teams[S.turn].name)} · ${ROUNDS[mode()][0]}</span><span class="btns"><button class="ghost" data-a="undo" aria-label="Повернути попереднє слово"${S.log.length?"":" disabled"}>↶ Назад</button><button class="ghost" data-a="pause">Пауза</button></span></div>
+  return `<div class="meta"><span>${esc(S.teams[S.turn].name)} · ${inTB()?"тай-брейк":ROUNDS[mode()][0]}</span><span class="btns"><button class="ghost" data-a="undo" aria-label="Повернути попереднє слово"${S.log.length?"":" disabled"}>↶ Назад</button><button class="ghost" data-a="pause">Пауза</button></span></div>
   <div class="meta"><b id="tm" class="tm${S.left<=10000?" warn":""}">${Math.ceil(S.left/1000)}</b><span>Вгадано: ${ok}<br>Ще в картузі: ${S.hat.length}${(()=>{const n=S.log.filter(l=>!l.ok&&!l.recycled).length;return n?` <small>+${n} пропущ.</small>`:""})()}</span></div>
   <div class="card"><div class="word" aria-live="polite">${S.paused?"…":esc(S.cur)}</div></div>
   <div class="acts"><button class="skipb" data-a="skip">Пропуск</button><button class="okb" data-a="ok">Вгадали</button></div>
@@ -255,7 +266,7 @@ function vLast(){
 }
 function vReview(){
   const t=S.teams[S.turn];let d=0;
-  S.log.forEach(l=>{if(l.ok)d++;else if(S.set.penalty&&!l.last)d--});
+  S.log.forEach(l=>{if(l.ok)d++;else if(S.set.penalty&&!l.last&&!inTB())d--});
   return `<h2 class="who">${esc(t.name)}: ${d>0?"+":""}${d}</h2>
   <p style="margin:0;color:#dfe6ff">Перевір список. Натисни на слово, щоб виправити.</p>
   <div class="list">${S.log.length?S.log.map((l,i)=>l.recycled?`<div class="item rec"><span>${esc(l.w)}</span><span>↻ пропуск</span></div>`:`<button class="item${l.ok?" yes":""}" data-a="flip" data-v="${i}"><span>${esc(l.w)}</span><span>${l.ok?"✓ вгадали":l.last?"не встигли":"✕ пропуск"}</span></button>`).join(""):`<p>Жодного слова за цей хід.</p>`}</div>
@@ -291,13 +302,20 @@ function stats(){
   <h3 class="sth">По командах</h3><div class="tst">${teams.map(x=>`<div class="tc${speed&&speed.i===x.i&&N>1?" fast":""}"><b>${esc(x.t.name)}${speed&&speed.i===x.i&&N>1?` <small>найшвидші</small>`:""}</b><span>вгадали ${x.g} · пропустили ${x.s}</span><span>в середньому ${x.g?sec(x.a):"—"} на слово</span>${x.fast?`<span>найшвидше: ${esc(x.fast.w)} (${sec(x.fast.ms)})</span>`:""}</div>`).join("")}</div>`;
 }
 function vFinal(){
-  const r=[...S.teams].sort((a,b)=>b.score-a.score);
-  const tie=r.length>1&&r[0].score===r[1].score;
+  const tb=S.tb,win=tb&&tb.winner>=0?tb.winner:-1,tied=tiedTop();
+  const r=S.teams.map((t,i)=>({t,i})).sort((a,b)=>b.t.score-a.t.score||(b.i===win)-(a.i===win));
+  const tie=tied.length>0&&win<0;
+  const again=tb&&tb.retie?tb.retie:tied;
+  const hist=tb&&tb.history.length?`<div class="tbh">${tb.history.map(h=>`<div class="st"><span>Тай-брейк${tb.history.length>1?" · коло "+h.n:""} · ${esc(CATS[h.cat].n)}</span><b>${Object.keys(h.res).map(i=>`${esc(S.teams[i].name)} ${h.res[i]}`).join(" — ")}</b></div>`).join("")}</div>`:"";
   return `<p style="margin:0;color:#dfe6ff">Кінець гри</p>
-  <h2 class="who">${tie?"Нічия!":"Перемогли: "+esc(r[0].name)}</h2>
-  <div class="score">${r.map((t,i)=>`<div class="srow${i===0&&!tie?" cur":""}"><span>${i+1}. ${esc(t.name)}</span><b>${t.score}</b></div>`).join("")}</div>
+  <h2 class="who">${win>=0?"Перемогли: "+esc(S.teams[win].name):tie?(tb&&tb.retie?"Знову нічия!":"Нічия!"):"Перемогли: "+esc(r[0].t.name)}</h2>
+  ${win>=0?`<p style="margin:0;color:var(--sun);font-weight:800">Перемога в тай-брейку</p>`:""}
+  <div class="score">${r.map((x,k)=>`<div class="srow${k===0&&!tie?" cur":""}"><span>${k+1}. ${esc(x.t.name)}</span><b>${x.t.score}</b></div>`).join("")}</div>
+  ${hist}
+  ${tie&&!(tb&&tb.none)?`<div class="rule tbr"><h3>Тай-брейк · бліц 60 с</h3><p>${again.map(i=>esc(S.teams[i].name)).join(", ")}: кожна команда по 60 секунд пояснює слова з випадкової спецкатегорії, однакової для всіх. Хто більше вгадав, той переміг.</p></div>
+  <button class="big" data-a="tb">${tb&&tb.retie?"Ще одне коло тай-брейку":"Почати тай-брейк"}</button>`:""}
   ${stats()}
-  <button class="big" data-a="again">Ще раз з новими словами</button>
+  <button class="${tie&&!(tb&&tb.none)?"ghost":"big"}" data-a="again">Ще раз з новими словами</button>
   <button class="ghost" data-a="newGame">Змінити налаштування</button>`;
 }
 
@@ -322,16 +340,28 @@ function render(){
   fit();
 }
 
+function tbPool(k){const ex=new Set([...S.all,...(S.tb?S.tb.used:[])]);return words(k).filter(w=>!ex.has(w))}
+function tbCats(n){const has18=S.set.cats.some(k=>CATS[k].n.includes("18+")),done=(S.tb?S.tb.history:[]).map(h=>h.cat);
+  const ok=Object.keys(CATS).filter(k=>(has18||!CATS[k].n.includes("18+"))&&tbPool(k).length>=15*n),fresh=ok.filter(k=>!done.includes(k));return fresh.length?fresh:ok}
+function tbStart(teams){const prev=S.tb||{};S.tb={active:true,teams,pos:0,n:(prev.n||0)+1,res:{},used:prev.used||[],history:prev.history||[],winner:-1,retie:null,cat:null};
+  const c=tbCats(teams.length);if(!c.length){S.tb.active=false;S.tb.none=true;S.screen="final";return}
+  S.tb.cat=c[Math.random()*c.length|0];tbTurn()}
+function tbTurn(){const t=S.tb,pool=shuffle(tbPool(t.cat));S.hat=pool.slice(0,Math.min(30,Math.floor(pool.length/(t.teams.length-t.pos))));t.used.push(...S.hat);S.turn=t.teams[t.pos];S.log=[];S.cur=null;S.screen="ready"}
+function tbDone(){const t=S.tb;t.res[S.turn]=S.log.filter(l=>l.ok).length;S.log=[];S.hat=[];t.pos++;
+  if(t.pos<t.teams.length)return tbTurn();
+  const mx=Math.max(...t.teams.map(i=>t.res[i])),top=t.teams.filter(i=>t.res[i]===mx);
+  t.history.push({n:t.n,cat:t.cat,res:{...t.res}});t.active=false;if(top.length===1)t.winner=top[0];else t.retie=top;S.screen="final"}
+function tiedTop(){const mx=Math.max(...S.teams.map(t=>t.score));const top=S.teams.map((t,i)=>i).filter(i=>S.teams[i].score===mx);return top.length>1?top:[]}
 function startGame(){
   const custom=customList();
   const pool=shuffle([...new Set(S.set.cats.flatMap(words))].filter(w=>!custom.includes(w)));
   S.all=[...custom,...pool.slice(0,Math.max(0,S.set.count-custom.length))];
   if(S.all.length<5){S.err="Обери хоча б одну категорію або впиши свої слова.";return render()}
   S.err="";S.saved=null;S.teams.forEach((t,i)=>{t.score=0;if(!t.name.trim())t.name=NAMES[i]||"Команда "+(i+1)});
-  S.teams.forEach(t=>t.bonus=0);Object.assign(S,{hist:[],turns:[],round:0,turn:0,hat:shuffle([...S.all]),log:[],cur:null,screen:"ready",ask:false,paused:false,carry:0,carryTeam:-1,pending:0});
+  S.teams.forEach(t=>t.bonus=0);Object.assign(S,{tb:null,hist:[],turns:[],round:0,turn:0,hat:shuffle([...S.all]),log:[],cur:null,screen:"ready",ask:false,paused:false,carry:0,carryTeam:-1,pending:0});
   save();render();scrollTo(0,0);
 }
-function go(){const tm=S.teams[S.turn];S.log=[];if(S.pending){S.left=S.pending;S.pending=0}else{S.left=S.set.time*1000+(tm.bonus||0);tm.bonus=0}S.carry=0;S.paused=false;S.cur=S.hat.pop();S.screen="play";S.wordLeft=S.left;S.turnLeft=S.left;lastSec=0;lockUntil=Date.now()+300;wake(true);render();run()}
+function go(){const tm=S.teams[S.turn];S.log=[];if(inTB()){S.left=60000}else if(S.pending){S.left=S.pending;S.pending=0}else{S.left=S.set.time*1000+(tm.bonus||0);tm.bonus=0}S.carry=0;S.paused=false;S.cur=S.hat.pop();S.screen="play";S.wordLeft=S.left;S.turnLeft=S.left;lastSec=0;lockUntil=Date.now()+300;wake(true);render();run()}
 function run(){
   const end=endAt=Date.now()+S.left;clearInterval(tick);
   tick=setInterval(()=>{
@@ -347,6 +377,7 @@ function answer(ok){if(Date.now()<lockUntil||!S.cur)return;lockUntil=Date.now()+
   if(S.hat.length){S.cur=S.hat.pop();render()}else{stop();S.carry=S.left;wake(false);S.screen="review";render()}}
 function nextRound(){S.round++;if(S.round>=S.set.rounds)S.screen="final";else{S.hat=shuffle([...S.all]);S.screen="ready"}}
 function confirmTurn(){
+  if(inTB()){tbDone();render();return}
   const idx=S.turn,t=S.teams[idx];
   S.hist=S.hist||[];S.turns=S.turns||[];
   S.log.forEach(l=>{S.hist.push({w:l.w,ok:l.ok,ms:l.ms||0,last:!!l.last,team:idx,round:S.round});if(l.ok)t.score++;else{if(!l.recycled)S.hat.push(l.w);if(S.set.penalty&&!l.last)t.score--}});
@@ -382,10 +413,12 @@ function act(a,v){
     case"next":if(S.screen!=="roundEnd")return;S.carry=0;S.carryTeam=-1;nextRound();break;
     case"carryNow":if(S.carryTeam<0)return;S.turn=S.carryTeam;S.pending=S.carry;S.carry=0;S.carryTeam=-1;nextRound();break;
     case"carryLater":{if(S.carryTeam<0)return;const tm=S.teams[S.carryTeam];tm.bonus=(tm.bonus||0)+S.carry;S.carry=0;S.carryTeam=-1;nextRound();}break;
+    case"tb":{if(S.screen!=="final")return;const tm=S.tb&&S.tb.retie?S.tb.retie:tiedTop();if(tm.length<2||(S.tb&&S.tb.winner>=0))return;tbStart(tm);render();return scrollTo(0,0)}
+    case"tbCancel":if(!inTB()||S.screen!=="ready")return;S.tb.active=false;S.tb.retie=S.tb.retie||null;S.hat=[];S.screen="final";break;
     case"askquit":S.ask=true;break;
     case"noquit":S.ask=false;break;
     case"quit":S.ask=false;S.screen="final";break;
-    case"newGame":S.teams.forEach(t=>t.score=0);S.screen="setup";render();return scrollTo(0,0);
+    case"newGame":S.tb=null;S.teams.forEach(t=>t.score=0);S.screen="setup";render();return scrollTo(0,0);
     case"resumeGame":{const g=loadGame();S.saved=null;if(!g)break;S=g;S.saved=null;if(S.screen==="play")S.paused=true;render();return scrollTo(0,0)}
     case"dropGame":S.saved=null;try{localStorage.removeItem(GKEY)}catch(e){}break;
   }
